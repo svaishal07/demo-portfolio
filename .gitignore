@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local environment & Vercel
+.env
+.env.local
+.vercel
+
+# Logs
+npm-debug.log*
