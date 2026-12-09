@@ -17,6 +17,10 @@ export default function App() {
   const [theme, setTheme] = useState('dark')
   const [activeCategory, setActiveCategory] = useState('All')
   const [copied, setCopied] = useState(false)
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [status, setStatus] = useState({ state: 'idle', text: '' })
+
+  const apiBase = import.meta.env.VITE_API_URL || ''
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -34,6 +38,30 @@ export default function App() {
       setTimeout(() => setCopied(false), 2000)
     } catch {
       window.location.href = `mailto:${PORTFOLIO_DATA.email}`
+    }
+  }
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault()
+    setStatus({ state: 'submitting', text: '' })
+    try {
+      const response = await fetch(`${apiBase}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        setStatus({ state: 'error', text: data.error || 'Failed to send message.' })
+        return
+      }
+      setForm({ name: '', email: '', message: '' })
+      setStatus({ state: 'success', text: data.message || 'Thanks! Message received.' })
+    } catch {
+      setStatus({
+        state: 'error',
+        text: 'Could not reach the server. Please try again or email directly.',
+      })
     }
   }
 
@@ -215,29 +243,78 @@ export default function App() {
         </section>
 
         <section id="contact" className="section">
-          <div className="contact-card">
+          <div className="contact-card contact-grid">
             <div className="contact-copy">
+              <span className="section-kicker">Contact</span>
               <h3>Let&apos;s build something together</h3>
               <p>
                 Open to full-time roles, advisory work, and select freelance collaborations.
                 Based in {PORTFOLIO_DATA.location}.
               </p>
+
+              <div className="contact-actions" style={{ marginTop: 20 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleCopyEmail}
+                >
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                  {copied ? 'Copied' : PORTFOLIO_DATA.email}
+                </button>
+              </div>
             </div>
 
-            <div className="contact-actions">
-              <a href={`mailto:${PORTFOLIO_DATA.email}`} className="btn btn-primary">
-                <Mail size={16} />
-                Send an Email
-              </a>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleCopyEmail}
-              >
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? 'Copied' : PORTFOLIO_DATA.email}
-              </button>
-            </div>
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              <div className="form-row">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Your name"
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  required
+                  minLength={2}
+                  maxLength={100}
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  required
+                />
+              </div>
+              <textarea
+                name="message"
+                rows={4}
+                placeholder="Tell me about your project or idea..."
+                value={form.message}
+                onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                required
+                minLength={10}
+                maxLength={2000}
+              />
+              <div className="form-footer">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={status.state === 'submitting'}
+                >
+                  <Mail size={16} />
+                  {status.state === 'submitting' ? 'Sending...' : 'Send Message'}
+                </button>
+                {status.text && (
+                  <span
+                    className={`form-status ${
+                      status.state === 'error' ? 'is-error' : 'is-success'
+                    }`}
+                  >
+                    {status.text}
+                  </span>
+                )}
+              </div>
+            </form>
           </div>
         </section>
 
