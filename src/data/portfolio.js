@@ -1,12 +1,12 @@
 export const PORTFOLIO_DATA = {
-  name: 'Alex Mercer',
-  monogram: 'AM',
+  name: 'Vaishal Sekar S',
+  monogram: 'VS',
   role: 'Software Engineer & Product Designer',
   availability: 'Available for select projects',
   headline: 'Building crisp, resilient interfaces for the modern web.',
   bio: 'I specialize in React, TypeScript, and design systems—turning complex product ideas into fast, accessible, and thoughtfully crafted software.',
   location: 'San Francisco, CA',
-  email: 'hello@alexmercer.dev',
+  email: 'hello@vaishalsekar.dev',
   socials: {
     github: 'https://github.com',
     linkedin: 'https://linkedin.com',
